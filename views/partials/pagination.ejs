@@ -1,0 +1,7 @@
+<% if (result.pages > 1) { %>
+<nav class="pagination" aria-label="Sayfalar">
+  <% if (result.page > 1) { %><a href="<%= base %><%= qs(filters, { sayfa: result.page - 1 }) %>" rel="prev">← Önceki</a><% } %>
+  <span class="muted">Sayfa <%= result.page %> / <%= result.pages %></span>
+  <% if (result.page < result.pages) { %><a href="<%= base %><%= qs(filters, { sayfa: result.page + 1 }) %>" rel="next">Sonraki →</a><% } %>
+</nav>
+<% } %>

@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<nav class="breadcrumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/fakulteler">Fakülteler</a> › <span><%= faculty.name %></span></nav>
+<header class="page-head">
+  <span class="page-icon" aria-hidden="true"><%= faculty.icon %></span>
+  <div>
+    <h1><%= faculty.name %></h1>
+    <p class="muted"><%= departments.length %> bölüm</p>
+  </div>
+</header>
+
+<div class="two-col">
+  <section class="section">
+    <h2>Bölümler</h2>
+    <% if (departments.length) { %>
+      <ul class="list-grid">
+        <% departments.forEach(function (d) { %>
+          <li><a class="list-tile" href="/fakulte/<%= faculty.slug %>/<%= d.slug %>">
+            <strong><%= d.name %></strong>
+            <span class="muted small"><%= d.course_count %> ders · <%= d.note_count %> not</span>
+          </a></li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="empty">Bu fakülteye henüz bölüm eklenmemiş.</p>
+    <% } %>
+  </section>
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">Fakültede son notlar</h2>
+      <% if (recent.length) { %>
+        <ol class="mini-list"><% recent.forEach(function (n) { %><li><a href="/not/<%= n.id %>"><%= n.title %></a><span class="muted small"><%= n.course_name %></span></li><% }) %></ol>
+      <% } else { %><p class="muted">Henüz not yok.</p><% } %>
+    </section>
+  </aside>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<h1><%= q ? `"${q}" için sonuçlar` : 'Not ara' %></h1>
+
+<form action="/ara" method="get" class="search-form card" role="search">
+  <label class="grow"><span class="sr-only">Arama</span><input type="search" name="q" value="<%= q %>" placeholder="Ders adı, kodu, konu, hoca…" autofocus></label>
+  <label><span class="sr-only">Fakülte</span>
+    <select name="fakulte">
+      <option value="">Tüm fakülteler</option>
+      <% faculties.forEach(function (f) { %><option value="<%= f.id %>"<%= String(filters.fakulte) === String(f.id) ? ' selected' : '' %>><%= f.name %></option><% }) %>
+    </select>
+  </label>
+  <label><span class="sr-only">Tür</span>
+    <select name="tur">
+      <option value="">Tüm türler</option>
+      <% Object.entries(NOTE_TYPES).forEach(function ([k, t]) { %><option value="<%= k %>"<%= filters.tur === k ? ' selected' : '' %>><%= t.label %></option><% }) %>
+    </select>
+  </label>
+  <button class="btn btn-primary" type="submit">Ara</button>
+</form>
+
+<% if (courses.length) { %>
+  <section class="section">
+    <h2>Dersler</h2>
+    <ul class="list-grid">
+      <% courses.forEach(function (c) { %>
+        <li><a class="list-tile" href="/ders/<%= c.id %>"><strong><%= c.faculty_icon %> <%= c.name %></strong><span class="muted small"><%= c.code ? c.code + ' · ' : '' %><%= c.department_name %> · <%= c.note_count %> not</span></a></li>
+      <% }) %>
+    </ul>
+  </section>
+<% } %>
+
+<% if (hasQuery) { %>
+  <section class="section">
+    <div class="section-head">
+      <h2>Notlar <span class="muted">(<%= result.total %>)</span></h2>
+      <%- include('partials/sort-bar', { base: '/ara' }) %>
+    </div>
+    <% if (result.items.length) { %>
+      <div class="note-list"><% result.items.forEach(function (n) { %><%- include('partials/note-card', { n }) %><% }) %></div>
+      <%- include('partials/pagination', { base: '/ara' }) %>
+    <% } else { %>
+      <div class="empty"><p class="empty-emoji">🔍</p><p>Sonuç bulunamadı. Farklı kelimeler dene ya da <a href="/fakulteler">fakültelere göz at</a>.</p></div>
+    <% } %>
+  </section>
+<% } else { %>
+  <p class="muted">Aramak için bir şey yaz ya da filtre seç. İpucu: Türkçe karakter kullanmasan da bulur ("isletme" → "İşletme").</p>
+<% } %>
+<%- include('partials/foot') %>

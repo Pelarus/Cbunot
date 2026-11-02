@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<div class="narrow">
+  <h1>Not yükle</h1>
+  <p class="muted">Paylaştığın her not, bir arkadaşının sınavını kurtarabilir. Lütfen yalnızca paylaşma hakkın olan içerikleri yükle (<a href="/kurallar">kurallar</a>).</p>
+
+  <% if (errors.length) { %>
+    <div class="flash flash-error" role="alert"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+
+  <form action="/yukle" method="post" enctype="multipart/form-data" class="card form-stack" id="upload-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+    <fieldset>
+      <legend>1. Ders</legend>
+      <label>Bölüm
+        <select name="department_id" id="department" required>
+          <option value="">Bölüm seç…</option>
+          <% let lastFaculty = null; departments.forEach(function (d, i) { if (d.faculty_name !== lastFaculty) { if (lastFaculty !== null) { %></optgroup><% } lastFaculty = d.faculty_name; %><optgroup label="<%= d.faculty_name %>"><% } %>
+            <option value="<%= d.id %>"<%= Number(form.department_id) === d.id ? ' selected' : '' %>><%= d.name %></option>
+          <% }); if (lastFaculty !== null) { %></optgroup><% } %>
+        </select>
+      </label>
+      <label>Ders
+        <select name="course_id" id="course" data-selected="<%= form.course_id || '' %>">
+          <option value=""><%= form.department_id ? '— Listede yok, yeni ders ekleyeceğim —' : 'Önce bölüm seç' %></option>
+          <% courses.forEach(function (c) { %><option value="<%= c.id %>"<%= Number(form.course_id) === c.id ? ' selected' : '' %>><%= c.code ? c.code + ' · ' : '' %><%= c.name %></option><% }) %>
+        </select>
+      </label>
+      <div class="new-course" id="new-course">
+        <p class="muted small">Dersin listede yoksa buradan ekle:</p>
+        <div class="form-grid">
+          <label>Yeni ders adı <input name="course_name" maxlength="120" value="<%= form.course_name || '' %>" placeholder="Örn: Diferansiyel Denklemler"></label>
+          <label>Ders kodu <input name="course_code" maxlength="20" value="<%= form.course_code || '' %>" placeholder="MAT 202"></label>
+          <label>Sınıf
+            <select name="course_year"><option value="">—</option><% for (let y = 1; y <= 6; y++) { %><option value="<%= y %>"<%= Number(form.course_year) === y ? ' selected' : '' %>><%= y %>. sınıf</option><% } %></select>
+          </label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Not bilgileri</legend>
+      <label>Başlık <input name="title" required minlength="3" maxlength="120" value="<%= form.title || '' %>" placeholder="Örn: 2025 Vize soruları ve çözümleri"></label>
+      <label>Tür
+        <select name="type" required>
+          <option value="">Seç…</option>
+          <% Object.entries(NOTE_TYPES).forEach(function ([k, t]) { %><option value="<%= k %>"<%= form.type === k ? ' selected' : '' %>><%= t.icon %> <%= t.label %></option><% }) %>
+        </select>
+      </label>
+      <div class="form-grid">
+        <label>Dönem
+          <select name="term">
+            <option value="">Belirtme</option>
+            <% terms.forEach(function (t) { %><option value="<%= t %>"<%= form.term === t ? ' selected' : '' %>><%= t %></option><% }) %>
+          </select>
+        </label>
+        <label>Öğretim üyesi <span class="muted">(isteğe bağlı)</span><input name="instructor" maxlength="80" value="<%= form.instructor || '' %>"></label>
+      </div>
+      <label>Açıklama <span class="muted">(isteğe bağlı)</span><textarea name="description" rows="4" maxlength="2000" placeholder="Hangi konuları kapsıyor? Hangi hafta? Eksik yeri var mı?"><%= form.description || '' %></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Dosya</legend>
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="file" accept="<%= accept %>" required id="file-input">
+        <span class="dropzone-text"><strong>Dosyayı sürükle bırak</strong> ya da tıklayıp seç</span>
+        <span class="muted small">PDF, Word, PowerPoint, Excel, JPG, PNG, WEBP, TXT · en fazla <%= maxUploadMb %> MB</span>
+        <span class="dropzone-file" id="file-name" aria-live="polite"></span>
+      </label>
+    </fieldset>
+
+    <label class="checkbox"><input type="checkbox" required> Bu içeriği paylaşma hakkım olduğunu ve <a href="/kurallar">kuralları</a> kabul ettiğimi onaylıyorum.</label>
+    <button class="btn btn-primary btn-lg" type="submit" data-loading-text="Yükleniyor…">📤 Yükle</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

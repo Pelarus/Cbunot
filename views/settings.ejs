@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<div class="narrow">
+  <h1>Hesap ayarları</h1>
+
+  <form action="/hesap/profil" method="post" class="card form-stack">
+    <h2 class="card-title">Profil</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <p class="muted small">Kullanıcı adı: <strong>@<%= me.username %></strong> · E-posta: <strong><%= me.email %></strong> (yalnızca sen görürsün)</p>
+    <label>Ad soyad <span class="muted">(isteğe bağlı)</span><input name="full_name" maxlength="80" value="<%= me.full_name || '' %>"></label>
+    <label>Bölüm
+      <select name="department_id">
+        <option value="">Belirtme</option>
+        <% let lf = null; departments.forEach(function (d) { if (d.faculty_name !== lf) { if (lf !== null) { %></optgroup><% } lf = d.faculty_name; %><optgroup label="<%= d.faculty_name %>"><% } %>
+          <option value="<%= d.id %>"<%= me.department_id === d.id ? ' selected' : '' %>><%= d.name %></option>
+        <% }); if (lf !== null) { %></optgroup><% } %>
+      </select>
+    </label>
+    <label>Hakkımda <textarea name="bio" rows="3" maxlength="300"><%= me.bio || '' %></textarea></label>
+    <button class="btn btn-primary" type="submit">Kaydet</button>
+  </form>
+
+  <form action="/hesap/sifre" method="post" class="card form-stack" id="sifre">
+    <h2 class="card-title">Şifre değiştir</h2>
+    <% if (pwErrors.length) { %><div class="flash flash-error" role="alert"><ul><% pwErrors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Mevcut şifre <input type="password" name="current" required autocomplete="current-password"></label>
+    <label>Yeni şifre <input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <label>Yeni şifre (tekrar) <input type="password" name="password2" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <button class="btn btn-primary" type="submit">Şifreyi değiştir</button>
+  </form>
+
+  <form action="/hesap/sil" method="post" class="card form-stack danger-zone" data-confirm="Hesabın ve TÜM notların kalıcı olarak silinecek. Emin misin?">
+    <h2 class="card-title">Hesabı sil</h2>
+    <p class="muted">Hesabını silersen yüklediğin tüm notlar, yorumların ve oyların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Onay için şifren <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-danger" type="submit">Hesabımı sil</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

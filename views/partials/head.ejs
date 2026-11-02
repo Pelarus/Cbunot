@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} · ${siteName}` : `${siteName} — CBÜ ders notları, çıkmış sorular, özetler` %></title>
+  <meta name="description" content="<%= typeof description !== 'undefined' ? description : 'Manisa Celal Bayar Üniversitesi öğrencilerinin ders notu, özet, slayt ve çıkmış soru paylaşım platformu.' %>">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/theme.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">İçeriğe geç</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="<%= siteName %> ana sayfa">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-text"><%= siteName %></span>
+    </a>
+    <form class="header-search" action="/ara" method="get" role="search">
+      <label class="sr-only" for="hq">Not veya ders ara</label>
+      <input id="hq" type="search" name="q" placeholder="Ders, konu, hoca ara…" value="<%= path === '/ara' ? (query.q || '') : '' %>" autocomplete="off">
+    </form>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menüyü aç">☰</button>
+    <nav id="site-nav" class="site-nav" aria-label="Ana menü">
+      <a href="/fakulteler" class="<%= path.startsWith('/fakulte') ? 'active' : '' %>">Fakülteler</a>
+      <a href="/liderlik" class="<%= path === '/liderlik' ? 'active' : '' %>">Liderlik</a>
+      <% if (user) { %>
+        <a href="/yukle" class="btn btn-primary btn-sm">+ Not yükle</a>
+        <details class="user-menu">
+          <summary><span class="avatar" aria-hidden="true"><%= user.username[0].toUpperCase() %></span><span class="user-name"><%= user.username %></span></summary>
+          <div class="menu">
+            <a href="/u/<%= user.username %>">Profilim</a>
+            <a href="/favorilerim">Favorilerim</a>
+            <a href="/hesap">Hesap ayarları</a>
+            <% if (user.role === 'admin') { %><a href="/admin">Yönetim paneli</a><% } %>
+            <form action="/cikis" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">Çıkış yap</button></form>
+          </div>
+        </details>
+      <% } else { %>
+        <a href="/giris" class="<%= path === '/giris' ? 'active' : '' %>">Giriş</a>
+        <a href="/kayit" class="btn btn-primary btn-sm">Kayıt ol</a>
+      <% } %>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Tema değiştir" title="Açık / koyu tema">🌓</button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="container main">
+<% if (flash && flash.length) { %>
+  <div class="flash-stack" role="status">
+    <% flash.forEach(function (f) { %>
+      <div class="flash flash-<%= f.type %>"><span><%= f.message %></span><button type="button" class="flash-close" aria-label="Kapat">×</button></div>
+    <% }) %>
+  </div>
+<% } %>

@@ -1,0 +1,5 @@
+<div class="sort-bar" role="group" aria-label="Sıralama">
+  <% Object.entries(SORTS).forEach(function ([key, s]) { %>
+    <a class="chip<%= filters.sirala === key ? ' active' : '' %>" href="<%= base %><%= qs(filters, { sirala: key, sayfa: 1 }) %>"><%= s.label %></a>
+  <% }) %>
+</div>

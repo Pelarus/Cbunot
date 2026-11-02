@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<header class="profile-head card">
+  <span class="avatar avatar-lg" aria-hidden="true"><%= profile.username[0].toUpperCase() %></span>
+  <div class="grow">
+    <h1>@<%= profile.username %> <% if (profile.role === 'admin') { %><span class="badge">Yönetici</span><% } %><% if (profile.banned) { %> <span class="badge badge-warn">Askıda</span><% } %></h1>
+    <% if (profile.full_name) { %><p><%= profile.full_name %></p><% } %>
+    <p class="muted"><%= profile.department_name ? profile.department_name + ' · ' : '' %>Üyelik: <%= fmt.formatDate(profile.created_at) %></p>
+    <% if (profile.bio) { %><p class="pre-line"><%= profile.bio %></p><% } %>
+  </div>
+  <% if (isSelf) { %><a class="btn btn-ghost" href="/hesap">Profili düzenle</a><% } %>
+</header>
+
+<dl class="stats stats-inline">
+  <div><dt>Not</dt><dd><%= stats.notes %></dd></div>
+  <div><dt>İndirme</dt><dd><%= stats.downloads %></dd></div>
+  <div><dt>Oy</dt><dd><%= stats.score %></dd></div>
+  <div><dt>Görüntülenme</dt><dd><%= stats.views %></dd></div>
+</dl>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Paylaşılan notlar</h2>
+    <%- include('partials/sort-bar', { base: '/u/' + profile.username }) %>
+  </div>
+  <% if (result.items.length) { %>
+    <div class="note-list"><% result.items.forEach(function (n) { %><%- include('partials/note-card', { n }) %><% }) %></div>
+    <%- include('partials/pagination', { base: '/u/' + profile.username }) %>
+  <% } else { %>
+    <div class="empty"><p class="empty-emoji">🗒️</p><p><%= isSelf ? 'Henüz not paylaşmadın.' : 'Bu kullanıcı henüz not paylaşmamış.' %></p><% if (isSelf) { %><a class="btn btn-primary" href="/yukle">İlk notunu yükle</a><% } %></div>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

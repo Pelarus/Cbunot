@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="auth-box">
+  <h1>Giriş yap</h1>
+  <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+  <form action="/giris" method="post" class="card form-stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <label>Kullanıcı adı veya e-posta <input name="login" required maxlength="120" value="<%= login %>" autocomplete="username" autofocus></label>
+    <label>Şifre <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-lg" type="submit">Giriş yap</button>
+  </form>
+  <p class="center muted">Hesabın yok mu? <a href="/kayit">Kayıt ol</a></p>
+</div>
+<%- include('partials/foot') %>

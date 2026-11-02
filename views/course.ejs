@@ -1,0 +1,64 @@
+<%- include('partials/head') %>
+<nav class="breadcrumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/fakulte/<%= course.faculty_slug %>"><%= course.faculty_name %></a> › <a href="/fakulte/<%= course.faculty_slug %>/<%= course.department_slug %>"><%= course.department_name %></a> › <span><%= course.name %></span></nav>
+<header class="page-head">
+  <span class="page-icon" aria-hidden="true"><%= course.faculty_icon %></span>
+  <div class="grow">
+    <h1><%= course.name %></h1>
+    <p class="muted"><%= course.code ? course.code + ' · ' : '' %><%= course.department_name %><%= course.year ? ' · ' + course.year + '. sınıf' : '' %> · <%= result.total %> not</p>
+  </div>
+  <a class="btn btn-primary" href="/yukle?ders=<%= course.id %>">+ Bu derse not yükle</a>
+</header>
+
+<div class="filters">
+  <div class="chips" role="group" aria-label="Not türü">
+    <a class="chip<%= !filters.tur ? ' active' : '' %>" href="/ders/<%= course.id %><%= qs(filters, { tur: '', sayfa: 1 }) %>">Tümü</a>
+    <% Object.entries(NOTE_TYPES).forEach(function ([key, t]) { if (!typeCounts[key]) return; %>
+      <a class="chip<%= filters.tur === key ? ' active' : '' %>" href="/ders/<%= course.id %><%= qs(filters, { tur: key, sayfa: 1 }) %>"><%= t.icon %> <%= t.label %> <span class="chip-count"><%= typeCounts[key] %></span></a>
+    <% }) %>
+  </div>
+  <div class="filters-row">
+    <% if (terms.length) { %>
+      <form method="get" action="/ders/<%= course.id %>" class="inline-form" data-autosubmit>
+        <% if (filters.tur) { %><input type="hidden" name="tur" value="<%= filters.tur %>"><% } %>
+        <input type="hidden" name="sirala" value="<%= filters.sirala %>">
+        <label><span class="sr-only">Dönem</span>
+          <select name="donem">
+            <option value="">Tüm dönemler</option>
+            <% terms.forEach(function (t) { %><option value="<%= t %>"<%= filters.donem === t ? ' selected' : '' %>><%= t %></option><% }) %>
+          </select>
+        </label>
+        <noscript><button class="btn btn-sm" type="submit">Filtrele</button></noscript>
+      </form>
+    <% } %>
+    <%- include('partials/sort-bar', { base: '/ders/' + course.id }) %>
+  </div>
+</div>
+
+<% if (result.items.length) { %>
+  <div class="note-list"><% result.items.forEach(function (n) { %><%- include('partials/note-card', { n, hideCourse: true }) %><% }) %></div>
+  <%- include('partials/pagination', { base: '/ders/' + course.id }) %>
+<% } else { %>
+  <div class="empty">
+    <p class="empty-emoji">📭</p>
+    <p><%= filters.tur || filters.donem ? 'Bu filtreyle eşleşen not yok.' : 'Bu derse henüz not yüklenmemiş.' %></p>
+    <a class="btn btn-primary" href="/yukle?ders=<%= course.id %>">İlk notu sen yükle</a>
+  </div>
+<% } %>
+
+<% if (user && user.role === 'admin') { %>
+  <details class="card admin-box">
+    <summary>🛠️ Dersi düzenle (yönetici)</summary>
+    <form action="/admin/ders/<%= course.id %>" method="post" class="form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Ders adı <input name="name" value="<%= course.name %>" required></label>
+      <label>Kod <input name="code" value="<%= course.code || '' %>"></label>
+      <label>Sınıf <input name="year" type="number" min="1" max="6" value="<%= course.year || '' %>"></label>
+      <button class="btn btn-primary" type="submit">Kaydet</button>
+    </form>
+    <form action="/admin/ders/<%= course.id %>/sil" method="post" data-confirm="Bu ders silinsin mi? (Sadece notu olmayan dersler silinebilir.)">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-danger btn-sm" type="submit">Dersi sil</button>
+    </form>
+  </details>
+<% } %>
+<%- include('partials/foot') %>

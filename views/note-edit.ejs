@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<div class="narrow">
+  <nav class="breadcrumb" aria-label="Konum"><a href="/not/<%= note.id %>">← Nota dön</a></nav>
+  <h1>Notu düzenle</h1>
+  <% if (errors.length) { %>
+    <div class="flash flash-error" role="alert"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+  <form action="/not/<%= note.id %>/duzenle" method="post" class="card form-stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Başlık <input name="title" required minlength="3" maxlength="120" value="<%= form.title %>"></label>
+    <label>Tür
+      <select name="type" required>
+        <% Object.entries(NOTE_TYPES).forEach(function ([k, t]) { %><option value="<%= k %>"<%= form.type === k ? ' selected' : '' %>><%= t.icon %> <%= t.label %></option><% }) %>
+      </select>
+    </label>
+    <div class="form-grid">
+      <label>Dönem
+        <select name="term">
+          <option value="">Belirtme</option>
+          <% terms.forEach(function (t) { %><option value="<%= t %>"<%= form.term === t ? ' selected' : '' %>><%= t %></option><% }) %>
+        </select>
+      </label>
+      <label>Öğretim üyesi <input name="instructor" maxlength="80" value="<%= form.instructor || '' %>"></label>
+    </div>
+    <label>Açıklama <textarea name="description" rows="5" maxlength="2000"><%= form.description || '' %></textarea></label>
+    <p class="muted small">Dosyayı değiştirmek için notu silip yeniden yükleyebilirsin.</p>
+    <button class="btn btn-primary" type="submit">Kaydet</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

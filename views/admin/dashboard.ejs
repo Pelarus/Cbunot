@@ -1,0 +1,59 @@
+<%- include('../partials/head') %>
+<h1>Yönetim paneli</h1>
+<%- include('nav') %>
+
+<dl class="stats stats-inline">
+  <div><dt>Not</dt><dd><%= stats.notes %></dd></div>
+  <div><dt>Ders</dt><dd><%= stats.courses %></dd></div>
+  <div><dt>Kullanıcı</dt><dd><%= stats.users %></dd></div>
+  <div><dt>Açık şikayet</dt><dd><%= reports.length %></dd></div>
+</dl>
+
+<section class="section">
+  <h2>Açık şikayetler</h2>
+  <% if (reports.length) { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Not</th><th>Neden</th><th>Bildiren</th><th>Tarih</th><th>İşlem</th></tr></thead>
+        <tbody>
+          <% reports.forEach(function (r) { %>
+            <tr>
+              <td><a href="/not/<%= r.note_id %>"><%= r.note_title %></a><% if (r.hidden) { %> <span class="badge badge-warn">Gizli</span><% } %></td>
+              <td><%= REPORT_REASONS[r.reason] || r.reason %><% if (r.details) { %><br><span class="muted small"><%= r.details %></span><% } %></td>
+              <td>@<%= r.reporter %></td>
+              <td class="nowrap"><%= fmt.timeAgo(r.created_at) %></td>
+              <td class="actions">
+                <% if (!r.hidden) { %>
+                  <form action="/admin/not/<%= r.note_id %>/gizle" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger" type="submit">Notu gizle</button></form>
+                <% } %>
+                <form action="/admin/rapor/<%= r.id %>/coz" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost" type="submit">Kapat</button></form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %><p class="muted">Açık şikayet yok. 🎉</p><% } %>
+</section>
+
+<div class="two-col">
+  <section class="section">
+    <h2>Son yüklenen notlar</h2>
+    <% if (recent.length) { %>
+      <div class="note-list"><% recent.forEach(function (n) { %><%- include('../partials/note-card', { n }) %><% }) %></div>
+    <% } else { %><p class="muted">Henüz not yok.</p><% } %>
+    <% if (hidden.length) { %>
+      <h2>Gizlenmiş notlar</h2>
+      <div class="note-list"><% hidden.forEach(function (n) { %><%- include('../partials/note-card', { n }) %><% }) %></div>
+    <% } %>
+  </section>
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">Yeni kullanıcılar</h2>
+      <ol class="mini-list">
+        <% recentUsers.forEach(function (u) { %><li><a href="/u/<%= u.username %>">@<%= u.username %></a><span class="muted small"><%= fmt.timeAgo(u.created_at) %><%= u.role === 'admin' ? ' · yönetici' : '' %><%= u.banned ? ' · askıda' : '' %></span></li><% }) %>
+      </ol>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/foot') %>

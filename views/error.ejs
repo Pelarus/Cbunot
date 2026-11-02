@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<div class="error-page">
+  <p class="error-code"><%= status %></p>
+  <h1><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <div class="hero-actions center">
+    <a class="btn btn-primary" href="/">Ana sayfaya dön</a>
+    <a class="btn btn-ghost" href="/ara">Not ara</a>
+  </div>
+</div>
+<%- include('partials/foot') %>

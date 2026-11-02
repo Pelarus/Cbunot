@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<nav class="breadcrumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/fakulte/<%= department.faculty_slug %>"><%= department.faculty_name %></a> › <span><%= department.name %></span></nav>
+<header class="page-head">
+  <span class="page-icon" aria-hidden="true"><%= department.faculty_icon %></span>
+  <div>
+    <h1><%= department.name %></h1>
+    <p class="muted"><%= department.faculty_name %> · <%= courseCount %> ders</p>
+  </div>
+</header>
+
+<div class="two-col">
+  <section class="section">
+    <div class="section-head">
+      <h2>Dersler</h2>
+      <label class="filter-input"><span class="sr-only">Derslerde filtrele</span><input type="search" placeholder="Ders filtrele…" data-filter-target="#course-groups"></label>
+    </div>
+    <div id="course-groups">
+    <% if (groups.length) { %>
+      <% groups.forEach(function ([label, list]) { %>
+        <div class="course-group" data-filter-group>
+          <h3 class="group-title"><%= label %></h3>
+          <ul class="list-grid">
+            <% list.forEach(function (c) { %>
+              <li data-filter-item="<%= (c.code || '') + ' ' + c.name %>"><a class="list-tile" href="/ders/<%= c.id %>">
+                <strong><%= c.name %></strong>
+                <span class="muted small"><%= c.code ? c.code + ' · ' : '' %><%= c.note_count %> not<%= c.last_note_at ? ' · son: ' + fmt.timeAgo(c.last_note_at) : '' %></span>
+              </a></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="empty"><p class="empty-emoji">📭</p><p>Bu bölüme henüz ders eklenmemiş. Aşağıdan ilk dersi sen ekle!</p></div>
+    <% } %>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">Dersin listede yok mu?</h2>
+      <% if (user) { %>
+        <form action="/bolum/<%= department.id %>/ders" method="post" class="form-stack">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <label>Ders adı <input name="name" required minlength="2" maxlength="120" placeholder="Örn: Lineer Cebir"></label>
+          <label>Ders kodu <span class="muted">(isteğe bağlı)</span> <input name="code" maxlength="20" placeholder="Örn: MAT 201"></label>
+          <label>Sınıf
+            <select name="year"><option value="">Belirtme</option><% for (let y = 1; y <= 6; y++) { %><option value="<%= y %>"><%= y %>. sınıf</option><% } %></select>
+          </label>
+          <button class="btn btn-primary" type="submit">Ders ekle</button>
+        </form>
+      <% } else { %>
+        <p class="muted">Ders eklemek için <a href="/giris?next=<%= encodeURIComponent('/fakulte/' + department.faculty_slug + '/' + department.slug) %>">giriş yap</a>.</p>
+      <% } %>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Bölümde son notlar</h2>
+      <% if (recent.length) { %>
+        <ol class="mini-list"><% recent.forEach(function (n) { %><li><a href="/not/<%= n.id %>"><%= n.title %></a><span class="muted small"><%= n.course_name %></span></li><% }) %></ol>
+      <% } else { %><p class="muted">Henüz not yok.</p><% } %>
+    </section>
+  </aside>
+</div>
+<%- include('partials/foot') %>

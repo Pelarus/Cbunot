@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<div class="narrow prose">
+  <h1>Hakkında</h1>
+  <p><strong><%= siteName %></strong>, Manisa Celal Bayar Üniversitesi öğrencilerinin ders notlarını, özetlerini, slaytlarını ve çıkmış sorularını tek bir yerde toplamak için kurulmuş, gönüllü ve açık kaynaklı bir paylaşım platformudur.</p>
+  <p>Şu ana kadar <strong><%= stats.notes %></strong> not, <strong><%= stats.courses %></strong> ders ve <strong><%= stats.users %></strong> öğrenci bir araya geldi.</p>
+  <h2>Neler yapabilirsin?</h2>
+  <ul>
+    <li>Fakülte → bölüm → ders sırasıyla gezinip notlara ulaşabilir,</li>
+    <li>Türkçe karakter derdi olmadan arama yapabilir (“isletme” yazsan da “İşletme” bulunur),</li>
+    <li>PDF ve görselleri indirmeden önizleyebilir,</li>
+    <li>Notları oylayıp yorum yapabilir, favorilerine ekleyebilir,</li>
+    <li>Hatalı ya da uygunsuz içerikleri tek tıkla bildirebilirsin.</li>
+  </ul>
+  <h2>Resmi bir site mi?</h2>
+  <p>Hayır. <%= siteName %> öğrenci girişimidir; Manisa Celal Bayar Üniversitesi ile resmi bir bağı yoktur. Resmi duyurular için üniversitenin kendi kanallarını takip et.</p>
+  <h2>Katkı</h2>
+  <p>Kaynak kodu GitHub’da açık. Hata bildirimi ve önerilerini oradan iletebilirsin.</p>
+</div>
+<%- include('partials/foot') %>

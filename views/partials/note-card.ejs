@@ -1,0 +1,21 @@
+<% const t = NOTE_TYPES[n.type] || NOTE_TYPES.diger; %>
+<article class="note-card<%= n.hidden ? ' is-hidden' : '' %>">
+  <div class="note-card-icon" aria-hidden="true"><span><%= t.icon %></span><small><%= n.ext.toUpperCase() %></small></div>
+  <div class="note-card-body">
+    <h3 class="note-card-title"><a href="/not/<%= n.id %>"><%= n.title %></a><% if (n.hidden) { %> <span class="badge badge-warn">Gizli</span><% } %></h3>
+    <p class="note-card-meta">
+      <span class="badge"><%= t.label %></span>
+      <% if (typeof hideCourse === 'undefined' || !hideCourse) { %>
+        <a href="/ders/<%= n.course_id %>"><%= n.course_code ? n.course_code + ' · ' : '' %><%= n.course_name %></a>
+        <span class="dot">·</span><span class="muted"><%= n.department_name %></span>
+      <% } %>
+      <% if (n.term) { %><span class="dot">·</span><span class="muted"><%= n.term %></span><% } %>
+    </p>
+    <p class="note-card-stats muted small">
+      <span title="Puan">▲ <%= n.score %></span>
+      <span title="İndirme">⬇ <%= n.downloads %></span>
+      <span title="Yorum">💬 <%= n.comment_count %></span>
+      <span>· <a href="/u/<%= n.username %>">@<%= n.username %></a> · <time datetime="<%= n.created_at %>"><%= fmt.timeAgo(n.created_at) %></time></span>
+    </p>
+  </div>
+</article>

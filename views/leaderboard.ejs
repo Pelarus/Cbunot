@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<h1>🏆 Liderlik tablosu</h1>
+<p class="muted">Puan = not sayısı × 10 + toplam oy × 3 + indirme sayısı.</p>
+<div class="two-col">
+  <section class="section">
+    <h2>Tüm zamanlar</h2>
+    <% if (allTime.length) { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>#</th><th>Kullanıcı</th><th>Not</th><th>Oy</th><th>İndirme</th></tr></thead>
+          <tbody>
+            <% allTime.forEach(function (c, i) { %>
+              <tr><td><%= i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1 %></td><td><a href="/u/<%= c.username %>">@<%= c.username %></a></td><td><%= c.note_count %></td><td><%= c.score %></td><td><%= c.downloads %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %><p class="empty">Henüz kimse not paylaşmadı.</p><% } %>
+  </section>
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">Son 30 gün</h2>
+      <% if (month.length) { %>
+        <ol class="mini-list"><% month.forEach(function (c) { %><li><a href="/u/<%= c.username %>">@<%= c.username %></a><span class="muted small"><%= c.note_count %> not · <%= c.downloads %> indirme</span></li><% }) %></ol>
+      <% } else { %><p class="muted">Bu ay henüz paylaşım yok.</p><% } %>
+    </section>
+  </aside>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,5 @@
+<nav class="chips admin-nav" aria-label="Yönetim menüsü">
+  <a class="chip<%= path === '/admin' || path === '/' ? ' active' : '' %>" href="/admin">Genel bakış</a>
+  <a class="chip<%= path.endsWith('/kullanicilar') ? ' active' : '' %>" href="/admin/kullanicilar">Kullanıcılar</a>
+  <a class="chip<%= path.endsWith('/yapi') ? ' active' : '' %>" href="/admin/yapi">Fakülte &amp; bölümler</a>
+</nav>

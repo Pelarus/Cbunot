@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<div class="auth-box">
+  <h1>Kayıt ol</h1>
+  <p class="muted">Not paylaşmak, oylamak ve yorum yapmak için ücretsiz hesap oluştur.</p>
+  <% if (errors.length) { %>
+    <div class="flash flash-error" role="alert"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+  <form action="/kayit" method="post" class="card form-stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Kullanıcı adı <input name="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_.]{3,24}" value="<%= form.username || '' %>" autocomplete="username" title="3-24 karakter; harf, rakam, nokta ve alt çizgi"></label>
+    <label>E-posta <input type="email" name="email" required maxlength="120" value="<%= form.email || '' %>" autocomplete="email"></label>
+    <% if (allowedDomains && allowedDomains.length) { %><p class="muted small">Yalnızca <%= allowedDomains.map(d => '@' + d).join(', ') %> uzantılı adresler kabul edilir.</p><% } %>
+    <label>Ad soyad <span class="muted">(isteğe bağlı)</span><input name="full_name" maxlength="80" value="<%= form.full_name || '' %>" autocomplete="name"></label>
+    <label>Bölümün <span class="muted">(isteğe bağlı)</span>
+      <select name="department_id">
+        <option value="">Belirtme</option>
+        <% let lf = null; departments.forEach(function (d) { if (d.faculty_name !== lf) { if (lf !== null) { %></optgroup><% } lf = d.faculty_name; %><optgroup label="<%= d.faculty_name %>"><% } %>
+          <option value="<%= d.id %>"<%= Number(form.department_id) === d.id ? ' selected' : '' %>><%= d.name %></option>
+        <% }); if (lf !== null) { %></optgroup><% } %>
+      </select>
+    </label>
+    <label>Şifre <input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <p class="muted small">En az 8 karakter, en az bir harf ve bir rakam.</p>
+    <label>Şifre (tekrar) <input type="password" name="password2" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <label class="checkbox"><input type="checkbox" name="terms" value="1" required> <span><a href="/kurallar" target="_blank">Kuralları ve gizlilik metnini</a> okudum, kabul ediyorum.</span></label>
+    <button class="btn btn-primary btn-lg" type="submit">Hesap oluştur</button>
+  </form>
+  <p class="center muted">Zaten hesabın var mı? <a href="/giris">Giriş yap</a></p>
+</div>
+<%- include('partials/foot') %>

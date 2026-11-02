@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<nav class="breadcrumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <span>Fakülteler</span></nav>
+<h1>Fakülteler</h1>
+<p class="muted">Fakülteni seç, bölümüne git, dersinin notlarına ulaş.</p>
+<div class="faculty-grid">
+  <% faculties.forEach(function (f) { %>
+    <a class="faculty-tile" href="/fakulte/<%= f.slug %>">
+      <span class="faculty-icon" aria-hidden="true"><%= f.icon %></span>
+      <span class="faculty-name"><%= f.name %></span>
+      <span class="muted small"><%= f.dept_count %> bölüm · <%= f.note_count %> not</span>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

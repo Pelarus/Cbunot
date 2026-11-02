@@ -1,0 +1,92 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Manisa Celal Bayar Üniversitesi</p>
+    <h1>Sınav haftası paniği yok.<br><span class="accent">Notlar burada.</span></h1>
+    <p class="lead">Ders notları, özetler, slaytlar ve çıkmış sorular. CBÜ öğrencileri paylaşıyor, CBÜ öğrencileri geçiyor.</p>
+    <form class="hero-search" action="/ara" method="get" role="search">
+      <label class="sr-only" for="hero-q">Not ara</label>
+      <input id="hero-q" type="search" name="q" placeholder="Örn: Lineer Cebir vize, Anayasa Hukuku özet…" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Ara</button>
+    </form>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="/yukle">📤 Not paylaş</a>
+      <a class="btn btn-ghost" href="/fakulteler">Fakülteye göre gez →</a>
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>Not</dt><dd><%= stats.notes.toLocaleString('tr-TR') %></dd></div>
+    <div><dt>Ders</dt><dd><%= stats.courses.toLocaleString('tr-TR') %></dd></div>
+    <div><dt>Öğrenci</dt><dd><%= stats.users.toLocaleString('tr-TR') %></dd></div>
+    <div><dt>İndirme</dt><dd><%= stats.downloads.toLocaleString('tr-TR') %></dd></div>
+  </dl>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Fakülteler</h2>
+    <a href="/fakulteler" class="muted">Tümü →</a>
+  </div>
+  <div class="faculty-grid">
+    <% faculties.forEach(function (f) { %>
+      <a class="faculty-tile" href="/fakulte/<%= f.slug %>">
+        <span class="faculty-icon" aria-hidden="true"><%= f.icon %></span>
+        <span class="faculty-name"><%= f.name %></span>
+        <span class="muted small"><%= f.dept_count %> bölüm · <%= f.note_count %> not</span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="section">
+    <div class="section-head"><h2>Son eklenenler</h2></div>
+    <% if (recent.length) { %>
+      <div class="note-list"><% recent.forEach(function (n) { %><%- include('partials/note-card', { n }) %><% }) %></div>
+    <% } else { %>
+      <div class="empty">
+        <p class="empty-emoji">🗒️</p>
+        <p>Henüz not yok. İlk notu sen paylaş, efsane ol!</p>
+        <a class="btn btn-primary" href="/yukle">Not yükle</a>
+      </div>
+    <% } %>
+  </section>
+
+  <aside class="sidebar">
+    <% if (popular.length) { %>
+      <section class="card">
+        <h2 class="card-title">🔥 Bu ay popüler</h2>
+        <ol class="mini-list">
+          <% popular.forEach(function (n) { %>
+            <li><a href="/not/<%= n.id %>"><%= n.title %></a><span class="muted small"><%= n.course_name %> · ▲ <%= n.score %></span></li>
+          <% }) %>
+        </ol>
+      </section>
+    <% } %>
+    <section class="card">
+      <h2 class="card-title">🏆 Ayın katkıcıları</h2>
+      <% if (contributors.length) { %>
+        <ol class="mini-list">
+          <% contributors.forEach(function (c) { %>
+            <li><a href="/u/<%= c.username %>">@<%= c.username %></a><span class="muted small"><%= c.note_count %> not · <%= c.downloads %> indirme</span></li>
+          <% }) %>
+        </ol>
+        <a class="muted small" href="/liderlik">Liderlik tablosu →</a>
+      <% } else { %>
+        <p class="muted">Bu ay henüz kimse not paylaşmadı. Listeye ilk sen gir!</p>
+      <% } %>
+    </section>
+    <section class="card card-accent">
+      <h2 class="card-title">Nasıl çalışır?</h2>
+      <ol class="steps">
+        <li><strong>Kayıt ol</strong>, 30 saniye sürüyor.</li>
+        <li><strong>Dersini bul</strong> ya da yoksa ekle.</li>
+        <li><strong>Notunu yükle</strong>: PDF, Word, slayt ya da fotoğraf.</li>
+        <li><strong>Oyla, yorum yap</strong>, en iyi notlar öne çıksın.</li>
+      </ol>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

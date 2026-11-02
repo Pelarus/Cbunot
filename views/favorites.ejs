@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div class="section-head">
+  <h1>★ Favorilerim</h1>
+  <%- include('partials/sort-bar', { base: '/favorilerim' }) %>
+</div>
+<% if (result.items.length) { %>
+  <div class="note-list"><% result.items.forEach(function (n) { %><%- include('partials/note-card', { n }) %><% }) %></div>
+  <%- include('partials/pagination', { base: '/favorilerim' }) %>
+<% } else { %>
+  <div class="empty"><p class="empty-emoji">☆</p><p>Henüz favori notun yok. Beğendiğin notlarda “Favori” butonuna bas, burada biriksin.</p></div>
+<% } %>
+<%- include('partials/foot') %>

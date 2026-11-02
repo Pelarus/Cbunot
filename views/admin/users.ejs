@@ -1,0 +1,30 @@
+<%- include('../partials/head') %>
+<h1>Kullanıcılar</h1>
+<%- include('nav') %>
+<form method="get" action="/admin/kullanicilar" class="search-form card">
+  <label class="grow"><span class="sr-only">Kullanıcı ara</span><input type="search" name="q" value="<%= q %>" placeholder="Kullanıcı adı veya e-posta"></label>
+  <button class="btn btn-primary" type="submit">Ara</button>
+</form>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Not</th><th>Kayıt</th><th>Durum</th><th>İşlem</th></tr></thead>
+    <tbody>
+      <% users.forEach(function (u) { %>
+        <tr>
+          <td><a href="/u/<%= u.username %>">@<%= u.username %></a></td>
+          <td class="break"><%= u.email %></td>
+          <td><%= u.note_count %></td>
+          <td class="nowrap"><%= fmt.formatDate(u.created_at) %></td>
+          <td><%= u.role === 'admin' ? 'Yönetici' : 'Üye' %><%= u.banned ? ' · Askıda' : '' %></td>
+          <td class="actions">
+            <% if (u.id !== user.id) { %>
+              <form action="/admin/kullanici/<%= u.id %>/yasakla" method="post" data-confirm="<%= u.banned ? 'Yasak kaldırılsın mı?' : 'Kullanıcı askıya alınsın mı?' %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm <%= u.banned ? 'btn-ghost' : 'btn-danger' %>" type="submit"><%= u.banned ? 'Yasağı kaldır' : 'Askıya al' %></button></form>
+              <form action="/admin/kullanici/<%= u.id %>/rol" method="post" data-confirm="Rol değiştirilsin mi?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost" type="submit"><%= u.role === 'admin' ? 'Yöneticiliği al' : 'Yönetici yap' %></button></form>
+            <% } else { %><span class="muted small">(sen)</span><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/foot') %>

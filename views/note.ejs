@@ -1,0 +1,160 @@
+<%- include('partials/head') %>
+<% const t = NOTE_TYPES[note.type] || NOTE_TYPES.diger; %>
+<nav class="breadcrumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/fakulte/<%= note.faculty_slug %>"><%= note.faculty_name %></a> › <a href="/fakulte/<%= note.faculty_slug %>/<%= note.department_slug %>"><%= note.department_name %></a> › <a href="/ders/<%= note.course_id %>"><%= note.course_name %></a></nav>
+
+<% if (note.hidden) { %><div class="flash flash-error">Bu not gizlenmiş durumda; yalnızca sen ve yöneticiler görebilir.</div><% } %>
+
+<div class="note-layout">
+  <article class="note-main">
+    <header class="note-head">
+      <p class="note-type"><span class="badge"><%= t.icon %> <%= t.label %></span> <span class="badge badge-outline"><%= fileType.label %> · <%= fmt.formatSize(note.size) %></span></p>
+      <h1><%= note.title %></h1>
+      <p class="muted">
+        <a href="/ders/<%= note.course_id %>"><%= note.course_code ? note.course_code + ' · ' : '' %><%= note.course_name %></a>
+        <% if (note.term) { %> · <%= note.term %><% } %>
+        <% if (note.instructor) { %> · Öğr. üyesi: <%= note.instructor %><% } %>
+      </p>
+    </header>
+
+    <div class="note-actions">
+      <a class="btn btn-primary btn-lg" href="/not/<%= note.id %>/indir" download>⬇ İndir</a>
+      <div class="vote" data-vote data-note="<%= note.id %>">
+        <form action="/not/<%= note.id %>/oy" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="value" value="<%= myVote === 1 ? 0 : 1 %>">
+          <button class="vote-btn<%= myVote === 1 ? ' active' : '' %>" type="submit" data-dir="1" aria-label="Faydalı" aria-pressed="<%= myVote === 1 %>">▲</button>
+        </form>
+        <span class="vote-score" data-score><%= note.score %></span>
+        <form action="/not/<%= note.id %>/oy" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="value" value="<%= myVote === -1 ? 0 : -1 %>">
+          <button class="vote-btn down<%= myVote === -1 ? ' active' : '' %>" type="submit" data-dir="-1" aria-label="Faydasız" aria-pressed="<%= myVote === -1 %>">▼</button>
+        </form>
+      </div>
+      <form action="/not/<%= note.id %>/favori" method="post" data-fav>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-ghost<%= isFavorite ? ' active' : '' %>" type="submit" aria-pressed="<%= isFavorite %>"><span data-fav-icon><%= isFavorite ? '★' : '☆' %></span> Favori <span class="muted" data-fav-count><%= favCount %></span></button>
+      </form>
+      <button class="btn btn-ghost" type="button" data-copy="<%= '/not/' + note.id %>">🔗 Bağlantıyı kopyala</button>
+    </div>
+
+    <section class="preview" aria-label="Önizleme">
+      <% if (fileType.preview === 'pdf') { %>
+        <iframe src="/not/<%= note.id %>/onizle" title="<%= note.title %> önizleme" loading="lazy"></iframe>
+        <p class="muted small">Önizleme görünmüyorsa <a href="/not/<%= note.id %>/onizle" target="_blank" rel="noopener">yeni sekmede aç</a>.</p>
+      <% } else if (fileType.preview === 'image') { %>
+        <a href="/not/<%= note.id %>/onizle" target="_blank" rel="noopener"><img src="/not/<%= note.id %>/onizle" alt="<%= note.title %>" loading="lazy"></a>
+      <% } else { %>
+        <div class="no-preview">
+          <p class="empty-emoji">📄</p>
+          <p><strong><%= note.original_name %></strong></p>
+          <p class="muted">Bu dosya türü için tarayıcı önizlemesi yok. İndirip açabilirsin.</p>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (note.description) { %>
+      <section class="card">
+        <h2 class="card-title">Açıklama</h2>
+        <p class="pre-line"><%= note.description %></p>
+      </section>
+    <% } %>
+
+    <section class="card" id="yorumlar">
+      <h2 class="card-title">Yorumlar (<%= comments.length %>)</h2>
+      <% if (comments.length) { %>
+        <ul class="comments">
+          <% comments.forEach(function (c) { %>
+            <li id="yorum-<%= c.id %>" class="comment">
+              <div class="comment-head">
+                <a href="/u/<%= c.username %>"><strong>@<%= c.username %></strong></a>
+                <% if (c.user_id === note.user_id) { %><span class="badge">Paylaşan</span><% } %>
+                <time class="muted small" datetime="<%= c.created_at %>"><%= fmt.timeAgo(c.created_at) %></time>
+                <% if (user && (user.id === c.user_id || user.role === 'admin')) { %>
+                  <form action="/yorum/<%= c.id %>/sil" method="post" class="inline" data-confirm="Yorum silinsin mi?">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="link-btn small" type="submit">Sil</button>
+                  </form>
+                <% } %>
+              </div>
+              <p class="pre-line"><%= c.body %></p>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="muted">Henüz yorum yok. Not işine yaradıysa teşekkür etmeyi unutma 🙌</p>
+      <% } %>
+      <% if (user) { %>
+        <form action="/not/<%= note.id %>/yorum" method="post" class="form-stack">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <label><span class="sr-only">Yorumun</span><textarea name="body" rows="3" maxlength="1000" required minlength="2" placeholder="Yorum yaz…"></textarea></label>
+          <button class="btn btn-primary" type="submit">Gönder</button>
+        </form>
+      <% } else { %>
+        <p class="muted"><a href="/giris?next=<%= encodeURIComponent('/not/' + note.id) %>">Giriş yap</a> ve yorum bırak.</p>
+      <% } %>
+    </section>
+  </article>
+
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">Bilgiler</h2>
+      <dl class="meta-list">
+        <div><dt>Paylaşan</dt><dd><a href="/u/<%= note.username %>">@<%= note.username %></a></dd></div>
+        <div><dt>Tarih</dt><dd><%= fmt.formatDate(note.created_at) %></dd></div>
+        <div><dt>Görüntülenme</dt><dd><%= note.views %></dd></div>
+        <div><dt>İndirme</dt><dd><%= note.downloads %></dd></div>
+        <div><dt>Dosya</dt><dd class="break"><%= note.original_name %></dd></div>
+      </dl>
+    </section>
+
+    <% if (related.length) { %>
+      <section class="card">
+        <h2 class="card-title">Bu dersten diğer notlar</h2>
+        <ol class="mini-list"><% related.forEach(function (n) { %><li><a href="/not/<%= n.id %>"><%= n.title %></a><span class="muted small"><%= (NOTE_TYPES[n.type] || NOTE_TYPES.diger).label %> · ▲ <%= n.score %></span></li><% }) %></ol>
+        <a class="muted small" href="/ders/<%= note.course_id %>">Tümünü gör →</a>
+      </section>
+    <% } %>
+
+    <% if (canManage) { %>
+      <section class="card">
+        <h2 class="card-title">Yönet</h2>
+        <div class="stack-sm">
+          <a class="btn btn-ghost btn-block" href="/not/<%= note.id %>/duzenle">✏️ Düzenle</a>
+          <% if (user.role === 'admin') { %>
+            <form action="/admin/not/<%= note.id %>/gizle" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn btn-ghost btn-block" type="submit"><%= note.hidden ? '👁️ Yayına al' : '🙈 Gizle' %></button>
+            </form>
+          <% } %>
+          <form action="/not/<%= note.id %>/sil" method="post" data-confirm="Bu not kalıcı olarak silinsin mi?">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-danger btn-block" type="submit">🗑️ Sil</button>
+          </form>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (user && user.id !== note.user_id) { %>
+      <details class="card report-box">
+        <summary>🚩 Sorun bildir</summary>
+        <% if (reported) { %>
+          <p class="muted">Bu notu bildirdin, teşekkürler.</p>
+        <% } else { %>
+          <form action="/not/<%= note.id %>/sikayet" method="post" class="form-stack">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label>Neden
+              <select name="reason" required>
+                <option value="">Seç…</option>
+                <% Object.entries(REPORT_REASONS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %>
+              </select>
+            </label>
+            <label>Ayrıntı <span class="muted">(isteğe bağlı)</span><textarea name="details" rows="2" maxlength="500"></textarea></label>
+            <button class="btn btn-danger btn-sm" type="submit">Bildir</button>
+          </form>
+        <% } %>
+      </details>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/foot') %>
